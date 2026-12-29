@@ -23,3 +23,13 @@ def test_parse_args_line_nested_calls_multiple_bracket_types_returns_args() -> N
 def test_parse_args_line_with_type_annotations() -> None:
     assert (args_parser.parse_args_line('a: str, b=0, c: Tuple[int, ...], d') ==
             ('a: str', 'b=0', 'c: Tuple[int, ...]', 'd'))
+
+@pytest.mark.parametrize('argument', [
+    "'http://a.b/c?nrids=1,2&rids=3,4&ridx=0'",
+    '"first,  second"',
+    r"'it\'s, quoted'",
+    r'"a,b\\"',
+    "nested('],x', 2)",
+])
+def test_parse_args_line_preserves_quoted_arguments(argument: str) -> None:
+    assert args_parser.parse_args_line(f"{argument}, 'sn', 'cn'") == (argument, "'sn'", "'cn'")
