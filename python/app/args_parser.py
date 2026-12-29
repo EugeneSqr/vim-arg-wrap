@@ -17,8 +17,21 @@ def parse_args_line(args_line: str) -> Tuple[str, ...]:
         BracketBalance('{', '}'),
     ]
 
+    quote = ''
+    escaped = False
     for char in args_line:
-        if char == ',':
+        if quote:
+            current_arg += char
+            if escaped:
+                escaped = False
+            elif char == '\\':
+                escaped = True
+            elif char == quote:
+                quote = ''
+        elif char in ("'", '"'):
+            quote = char
+            current_arg += char
+        elif char == ',':
             if _brackets_balanced(bracket_balances):
                 _append_arg(args, current_arg)
                 current_arg = ''
